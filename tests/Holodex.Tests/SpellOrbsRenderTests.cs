@@ -14,6 +14,28 @@ namespace Holodex.Tests;
 public class SpellOrbsRenderTests(ITestOutputHelper output)
 {
     [Fact]
+    public void Codex_keeps_capture_cards_beside_Oracle_search()
+    {
+        SpellOrbsTests.RunOnUi(() =>
+        {
+            var drawer = new HolodexLiteDrawerForm(new ArkStationClient(), _ => { }, _ => { }, _ => { }, (_, _) => { }, () => { });
+            drawer.Location = new Point(-32000, -32000);
+            ShowWindow(drawer.Handle, 4);
+            try
+            {
+                drawer.SwitchTab("codex");
+                drawer.PerformLayout();
+                var library = Assert.Single(drawer.Controls.Find("Holodex.OracleLibrary", true));
+                var cards = Assert.Single(drawer.Controls.Find("Holodex.CodexListBox", true));
+                Assert.True(library.Enabled && library.Width > 0);
+                Assert.True(cards.Height > 0 && library.Bottom <= cards.Top);
+            }
+            finally { drawer.Hide(); }
+            return Task.CompletedTask;
+        });
+    }
+
+    [Fact]
     public void Spells_tab_renders()
     {
         string? folder = Environment.GetEnvironmentVariable("HOLODEX_RENDER");

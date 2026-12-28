@@ -701,6 +701,19 @@ public sealed partial class HolodexLiteDrawerForm : Form
         _contentHost.Controls.Add(_ainboxPanel);
     }
 
+    // Codex keeps its existing capture cards. ArkPageForm hosts the same local
+    // Nexus view so Holodex never has to copy the private index or its credentials.
+    private sealed class LibraryWindow() : ArkPageForm("NexusLibrary", "Nexus Library",
+        "CODEX // ORACLE", PhosphorTheme.Coral, new Size(1200, 840))
+    {
+        protected override string PageUrl => "http://127.0.0.1:5300/shell?pod=nexus&console=home&home=library";
+        protected override (string Service, string Explanation) FailureText =>
+            ("ARKSTATION", "Start the local ArkStation console, then retry the library.");
+        public Task OpenAsync() => PresentAsync(Cursor.Position);
+    }
+
+    private LibraryWindow? _libraryWindow;
+
     private void BuildCodexTab()
     {
         _codexPanel = new Panel { Dock = DockStyle.Fill, BackColor = PhosphorTheme.Surface, Visible = false, Name = "Holodex.CodexPanel" };
@@ -731,6 +744,20 @@ public sealed partial class HolodexLiteDrawerForm : Form
         _codexPanel.Controls.Add(_codexList);
         _codexPanel.Controls.Add(WidgetChrome.Spacer(Gutter));
         _codexPanel.Controls.Add(btnRow);
+        var library = new PhosphorButton("Search Nexus Library with Oracle")
+        {
+            Name = "Holodex.OracleLibrary", Dock = DockStyle.Top, Height = 42
+        };
+        library.Click += async (_, _) =>
+        {
+            if (_libraryWindow is not { IsDisposed: false })
+                _libraryWindow = new LibraryWindow();
+            if (_libraryWindow.Visible) _libraryWindow.Activate();
+            else await _libraryWindow.OpenAsync();
+        };
+        Disposed += (_, _) => _libraryWindow?.Dispose();
+        _codexPanel.Controls.Add(WidgetChrome.Spacer(Gutter));
+        _codexPanel.Controls.Add(library);
         _contentHost.Controls.Add(_codexPanel);
     }
 
